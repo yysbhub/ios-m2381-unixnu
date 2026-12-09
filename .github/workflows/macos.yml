@@ -6,7 +6,7 @@ on:
       device_repository:
         description: Device repository as owner/name
         required: true
-        default: UniXNU/UniXNU-sheng
+        default: yysbhub/UniXNU-m2381
       device_ref:
         description: Device repository ref
         required: true
@@ -14,7 +14,7 @@ on:
       defconfig:
         description: Defconfig name (configs/ of the device repository)
         required: true
-        default: sheng_defconfig
+        default: m2381_defconfig
       steps:
         description: Steps to build (nothing is uploaded except text logs; userdata needs about 16 GB of disk)
         type: choice
@@ -58,6 +58,10 @@ on:
         default: false
       upload_kernel:
         description: Upload the unlinked (pre-prelink) source kernel; the prelink embeds Apple restore-image kexts and stays local
+        type: boolean
+        default: false
+      skip_prelink:
+        description: Skip prelink against donor kernelcache (builds unlinked kernel only; useful when prelink hits layout walls)
         type: boolean
         default: false
       # m2381 2026-10-25: restored from the pre-rewrite workflow (caad2d7 removed it
@@ -238,7 +242,13 @@ jobs:
           # prepare-xnu-source.py lists Apple sources through the GitHub API; anonymous calls from hosted runners hit
           # the shared rate limit (HTTP 403).
           GITHUB_TOKEN: ${{ github.token }}
-        run: ./unixnu build kernel
+          SKIP_PRELINK: ${{ inputs.skip_prelink }}
+        run: |
+          args=()
+          if [ "$SKIP_PRELINK" = "true" ]; then
+            args+=(--skip-prelink)
+          fi
+          ./unixnu build kernel "${args[@]}"
 
       - name: Build userdata
         id: userdata
