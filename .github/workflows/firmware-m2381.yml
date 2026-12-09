@@ -92,13 +92,14 @@ jobs:
         working-directory: unixnu
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          UNIXNU_DEVICE: ${{ github.workspace }}/device
         run: |
-          ./unixnu -D "$GITHUB_WORKSPACE/device" defconfig "${{ inputs.defconfig }}"
+          ./unixnu defconfig "${{ inputs.defconfig }}"
           args=(build firmware --uefi "$GITHUB_WORKSPACE/uefi" --edk2 "$GITHUB_WORKSPACE/uefi/Mu_Basecore" --target "${{ inputs.target }}")
           if [ "${{ inputs.skip_preflight }}" = "true" ]; then
             args+=(--skip-preflight)
           fi
-          ./unixnu -D "$GITHUB_WORKSPACE/device" "${args[@]}"
+          ./unixnu "${args[@]}"
 
       - name: Package m2381 Android v4 boot.img
         run: |
